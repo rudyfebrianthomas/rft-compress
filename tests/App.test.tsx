@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import App from './App.tsx'
+import App from '../src/App.tsx'
 
 describe('App routing', () => {
   beforeEach(() => {
@@ -50,6 +50,20 @@ describe('App routing', () => {
     expect(window.location.pathname).toBe('/')
     expect(
       screen.getByRole('heading', { name: 'Compress images and audio' }),
+    ).toBeInTheDocument()
+  })
+
+  it('toggles between light and dark themes from header button', () => {
+    delete document.documentElement.dataset.theme
+    localStorage.clear()
+    render(<App />)
+
+    const toggle = screen.getByRole('button', { name: 'Switch to dark theme' })
+    fireEvent.click(toggle)
+
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(
+      screen.getByRole('button', { name: 'Switch to light theme' }),
     ).toBeInTheDocument()
   })
 })

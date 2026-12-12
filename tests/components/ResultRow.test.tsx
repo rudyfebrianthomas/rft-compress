@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { BaseMediaItem } from '../types.ts'
-import * as downloadUtils from '../utils/download.ts'
-import { ResultRow } from './ResultRow.tsx'
+import { ResultRow } from '../../src/components/ResultRow.tsx'
+import type { BaseMediaItem } from '../../src/types.ts'
+import * as downloadUtils from '../../src/utils/download.ts'
 
 function makeItem(overrides: Partial<BaseMediaItem> = {}): BaseMediaItem {
   return {

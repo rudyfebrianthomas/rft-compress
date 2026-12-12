@@ -6,7 +6,13 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
-      setupFiles: ['./src/test/setup.ts'],
+      include: ['tests/**/*.test.{ts,tsx}'],
+      setupFiles: ['./tests/setup.ts'],
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: ['src/main.tsx', 'src/vite-env.d.ts', 'src/types.ts'],
+      },
     },
   }),
 )

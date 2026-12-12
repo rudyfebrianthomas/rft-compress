@@ -5,7 +5,7 @@ import {
   partitionNewFiles,
   replaceExtension,
   summarizeCompressionItems,
-} from './format.ts'
+} from '../../src/utils/format.ts'
 
 describe('formatBytes', () => {
   it('formats bytes across units', () => {
