@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CompressImagePage } from '../../src/pages/CompressImagePage.tsx'
 import { CompressSoundPage } from '../../src/pages/CompressSoundPage.tsx'
 import type { ImageItem, SoundItem } from '../../src/types.ts'
+import * as downloadUtils from '../../src/utils/download.ts'
 
 function makeImageItem(overrides: Partial<ImageItem> = {}): ImageItem {
   return {
@@ -49,6 +50,15 @@ function makeSoundItem(overrides: Partial<SoundItem> = {}): SoundItem {
 }
 
 describe('CompressImagePage and CompressSoundPage', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it('shows Re-apply on image page only when quality differs from done items', () => {
     const onRecompressAll = vi.fn()
     const { rerender } = render(
@@ -106,5 +116,36 @@ describe('CompressImagePage and CompressSoundPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
     expect(onClearAll).toHaveBeenCalledTimes(1)
+  })
+
+  it('downloads batch ZIP and toggles audio preview playback', async () => {
+    const zipSpy = vi
+      .spyOn(downloadUtils, 'downloadItemsAsZip')
+      .mockResolvedValue(undefined)
+    const onMarkDownloaded = vi.fn()
+    const item = makeSoundItem()
+
+    render(
+      <CompressSoundPage
+        items={[item]}
+        bitrate={128}
+        onBitrateChange={vi.fn()}
+        onFilesSelected={vi.fn()}
+        onRecompressAll={vi.fn()}
+        onMarkDownloaded={onMarkDownloaded}
+        onRemoveItem={vi.fn()}
+        onClearAll={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Download all \(1\)/ }))
+    await waitFor(() => {
+      expect(zipSpy).toHaveBeenCalledWith([item], 'compressed-sound.zip')
+      expect(onMarkDownloaded).toHaveBeenCalledWith(['snd-1'])
+    })
+
+    const playBtn = screen.getByRole('button', { name: 'Play clip.mp3' })
+    fireEvent.click(playBtn)
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1)
   })
 })

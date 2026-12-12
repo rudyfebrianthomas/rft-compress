@@ -20,7 +20,7 @@ describe('useMediaQueue', () => {
     URL.revokeObjectURL = originalRevokeObjectURL
   })
 
-  function setupQueue() {
+  function setupQueue(compressImpl?: () => Promise<{ blob: Blob }>) {
     return renderHook(() =>
       useMediaQueue<BaseMediaItem, number, { blob: Blob }>({
         setting: 0.8,
@@ -28,7 +28,7 @@ describe('useMediaQueue', () => {
         allowedFormats: 'PNG, JPG',
         isSupported: (file) => file.name.endsWith('.png'),
         createPending: (file, fileKey) => ({
-          id: 'item-1',
+          id: `${file.name}-id`,
           fileKey,
           file,
           outputName: file.name,
@@ -41,7 +41,7 @@ describe('useMediaQueue', () => {
           error: null,
           downloaded: false,
         }),
-        compress: async () => ({ blob: new Blob(['compressed']) }),
+        compress: compressImpl ?? (async () => ({ blob: new Blob(['compressed']) })),
         applyResult: (item, result, _setting, compressedUrl) => ({
           ...item,
           status: 'done',
@@ -95,7 +95,7 @@ describe('useMediaQueue', () => {
     expect(result.current.items[0].downloaded).toBe(false)
 
     act(() => {
-      result.current.handleMarkDownloaded(['item-1'])
+      result.current.handleMarkDownloaded(['photo.png-id'])
     })
     expect(result.current.items[0].downloaded).toBe(true)
 
@@ -103,5 +103,39 @@ describe('useMediaQueue', () => {
       result.current.handleRecompressAll()
     })
     expect(result.current.items[0].downloaded).toBe(false)
+  })
+
+  it('records item error when compression fails and revokes URLs on remove/clear', async () => {
+    const { result } = setupQueue(async () => {
+      throw new Error('corrupt file')
+    })
+    const badPng = new File(['x'], 'bad.png', { type: 'image/png' })
+
+    await act(async () => {
+      result.current.handleFilesSelected([badPng])
+    })
+
+    expect(result.current.items[0].status).toBe('error')
+    expect(result.current.items[0].error).toBe('corrupt file')
+
+    act(() => {
+      result.current.handleRemoveItem('bad.png-id')
+    })
+    expect(result.current.items).toHaveLength(0)
+
+    const { result: okQueue } = setupQueue()
+    const a = new File(['a'], 'a.png', { type: 'image/png' })
+    const b = new File(['b'], 'b.png', { type: 'image/png' })
+
+    await act(async () => {
+      okQueue.current.handleFilesSelected([a, b])
+    })
+    expect(okQueue.current.items).toHaveLength(2)
+
+    act(() => {
+      okQueue.current.handleClearAll()
+    })
+    expect(okQueue.current.items).toHaveLength(0)
+    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2)
   })
 })
