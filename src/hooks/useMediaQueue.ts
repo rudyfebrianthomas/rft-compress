@@ -8,7 +8,7 @@ import {
   revokeItemUrls,
 } from '../utils/mediaItems.ts'
 
-export type RunBatchFn = <T extends BaseMediaItem>(
+type RunBatchFn = <T extends BaseMediaItem>(
   entries: T[],
   label: string,
   runner: (entry: T) => Promise<void>,

@@ -1,6 +1,6 @@
 import { zip } from 'fflate'
 
-export interface ZipSourceItem {
+interface ZipSourceItem {
   outputName: string
   compressedBlob: Blob | null
 }
@@ -14,7 +14,7 @@ export function triggerUrlDownload(url: string, filename: string): void {
   document.body.removeChild(link)
 }
 
-export function triggerBlobDownload(blob: Blob, filename: string): void {
+function triggerBlobDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   try {
     triggerUrlDownload(url, filename)

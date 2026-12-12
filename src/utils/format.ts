@@ -1,10 +1,10 @@
-export interface CompressionStats {
+interface CompressionStats {
   savedBytes: number
   percent: number
   description: string
 }
 
-export interface AcceptedFile<T extends { name: string; size: number; lastModified?: number; type: string } = File> {
+interface AcceptedFile<T extends { name: string; size: number; lastModified?: number; type: string } = File> {
   file: T
   key: string
 }
@@ -39,7 +39,7 @@ export function getCompressionStats(
   }
 }
 
-export interface CompressionBatchSummary<T> {
+interface CompressionBatchSummary<T> {
   readyItems: T[]
   totalOriginal: number
   totalCompressed: number
@@ -74,7 +74,7 @@ export function replaceExtension(filename: string, nextExt: string): string {
   return `${base}.${nextExt}`
 }
 
-export function getFileSignature(file: {
+function getFileSignature(file: {
   name: string
   size: number
   lastModified?: number

@@ -1,6 +1,6 @@
 import type { PageId } from '../types.ts'
 
-export interface HomeToolCard {
+interface HomeToolCard {
   id: Extract<PageId, 'image' | 'sound'>
   title: string
   formats: string

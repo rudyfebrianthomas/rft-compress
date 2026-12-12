@@ -2,7 +2,7 @@ import type { BaseMediaItem, ImageItem, SoundItem } from '../types.ts'
 import { type CompressedImageResult, isGifFile } from './compressImage.ts'
 import type { CompressedSoundResult } from './compressSound.ts'
 
-export function createItemId(): string {
+function createItemId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
   }
