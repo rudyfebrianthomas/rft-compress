@@ -79,7 +79,7 @@ flowchart LR
 | Audio Codec | `@breezystack/lamejs` `1.2.7` | Client-side MP3 encoding from Web Audio PCM buffers |
 | Archiving | `fflate` `0.8.3` | Uncompressed (`level: 0`) client-side `.zip` bundling |
 | Build & Lint | Vite `8.3.6`, Oxlint `1.90.0` | Dev server, production bundle, React/OXC linting |
-| Testing | Vitest `5.1.0`, Testing Library, jsdom `31.0.1` | Unit and component test runner |
+| Testing | Vitest `5.1.0`, `@vitest/coverage-v8`, Testing Library, jsdom `31.0.1` | Unit, hook, component, and coverage testing |
 
 ## 🚀 Getting Started
 
@@ -101,23 +101,25 @@ No `.env` file or environment variables are required.
 ## 📜 Scripts
 
 ```bash
-npm run dev         # Start the Vite development server
-npm run build       # Build the production bundle with Vite
-npm run preview     # Preview the production build locally
-npm run typecheck   # Run TypeScript type checking (tsc -b)
-npm run lint        # Run Oxlint across the repository
-npm run test        # Run the Vitest suite once
-npm run test:watch  # Run Vitest in watch mode
+npm run dev            # Start the Vite development server
+npm run build          # Build the production bundle with Vite
+npm run preview        # Preview the production build locally
+npm run typecheck      # Run TypeScript type checking (tsc -b)
+npm run lint           # Run Oxlint across the repository
+npm run test           # Run the Vitest suite once
+npm run test:watch     # Run Vitest in watch mode
+npm run test:coverage  # Run Vitest with V8 coverage reporting
 ```
 
 ## 🧪 Testing
 
-Vitest runs in a `jsdom` environment configured in `vitest.config.ts` and `src/test/setup.ts`:
+Vitest runs in a `jsdom` environment configured in `vitest.config.ts`, `tsconfig.test.json`, and `tests/setup.ts` (scoped to `tests/**/*.test.{ts,tsx}`):
 
-- `src/App.test.tsx`: App shell routing, theme switching, and navigation checks
-- `src/components/ResultRow.test.tsx`: Result row rendering, download state, and error handling
-- `src/hooks/useMediaQueue.test.ts`: Queue partitioning, duplicate notices, error auto-hide, and cleanup
-- `src/utils/format.test.ts`: Byte formatting, compression stats, file signatures, and partitioning
+- `tests/App.test.tsx`: App shell routing, unknown-route redirects, and header theme toggle
+- `tests/components/`: `DropZone` (keyboard/drop/disabled) and `ResultRow` download states
+- `tests/pages/`: `CompressImagePage` and `CompressSoundPage` controls, `Re-apply`, and `Clear` flows
+- `tests/hooks/`: `useTheme`, `useBatchRunner`, and `useMediaQueue` state and timer transitions
+- `tests/utils/`: `compressImage`, `compressSound`, `download` (ZIP bundling), `format`, and `mediaItems`
 
 ## 📁 Project Structure
 
@@ -152,8 +154,6 @@ rft-compress/
 │   │   ├── CompressImagePage.tsx
 │   │   ├── CompressSoundPage.tsx
 │   │   └── HomePage.tsx
-│   ├── test/
-│   │   └── setup.ts
 │   ├── utils/
 │   │   ├── compressImage.ts
 │   │   ├── compressSound.ts
@@ -164,10 +164,29 @@ rft-compress/
 │   ├── index.css
 │   ├── main.tsx
 │   └── types.ts
+├── tests/
+│   ├── components/
+│   │   ├── DropZone.test.tsx
+│   │   └── ResultRow.test.tsx
+│   ├── hooks/
+│   │   ├── useBatchRunner.test.ts
+│   │   ├── useMediaQueue.test.ts
+│   │   └── useTheme.test.ts
+│   ├── pages/
+│   │   └── MediaPages.test.tsx
+│   ├── utils/
+│   │   ├── compressImage.test.ts
+│   │   ├── compressSound.test.ts
+│   │   ├── download.test.ts
+│   │   ├── format.test.ts
+│   │   └── mediaItems.test.ts
+│   ├── App.test.tsx
+│   └── setup.ts
 ├── index.html
 ├── LICENSE
 ├── package.json
 ├── tsconfig.json
+├── tsconfig.test.json
 ├── vite.config.ts
 └── vitest.config.ts
 ```
