@@ -1,6 +1,11 @@
-import type { BaseMediaItem, ImageItem, SoundItem } from '../types.ts'
-import { type CompressedImageResult, isGifFile } from './compressImage.ts'
-import type { CompressedSoundResult } from './compressSound.ts'
+import type {
+  BaseMediaItem,
+  CompressedImageResult,
+  CompressedSoundResult,
+  ImageItem,
+  SoundItem,
+} from '../types/media.ts'
+import { isGifFile } from './compressImage.ts'
 
 function createItemId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {

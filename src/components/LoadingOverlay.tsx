@@ -1,14 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
 import { RESULTS_TEXT } from '../constants/compression.ts'
-
-interface LoadingOverlayProps {
-  visible: boolean
-  completedCount: number
-  totalCount: number
-  currentFileName?: string
-  label?: string
-}
+import type { LoadingOverlayProps } from '../types/components.ts'
 
 export function LoadingOverlay({
   visible,

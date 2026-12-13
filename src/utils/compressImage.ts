@@ -1,14 +1,7 @@
 import encodeWebp from '@jsquash/webp/encode.js'
 import gifsicle from 'gifsicle-wasm-browser'
+import type { CompressedImageResult, FileDescriptor } from '../types/media.ts'
 import { replaceExtension } from './format.ts'
-
-export interface CompressedImageResult {
-  blob: Blob
-  width: number
-  height: number
-  outputName: string
-  format: 'WEBP' | 'GIF'
-}
 
 interface DecodedDrawable {
   drawable: CanvasImageSource
@@ -29,14 +22,14 @@ const IMAGE_MIME_TYPES = new Set([
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|webp|bmp|avif|gif)$/i
 
-export function isGifFile(file: { type: string; name: string }): boolean {
+export function isGifFile(file: FileDescriptor): boolean {
   return (
     file.type.toLowerCase() === 'image/gif' ||
     file.name.toLowerCase().endsWith('.gif')
   )
 }
 
-export function isImageFile(file: { type: string; name: string }): boolean {
+export function isImageFile(file: FileDescriptor): boolean {
   return (
     IMAGE_MIME_TYPES.has(file.type.toLowerCase()) ||
     IMAGE_EXT_RE.test(file.name)

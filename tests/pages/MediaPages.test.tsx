@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CompressImagePage } from '../../src/pages/CompressImagePage.tsx'
 import { CompressSoundPage } from '../../src/pages/CompressSoundPage.tsx'
-import type { ImageItem, SoundItem } from '../../src/types.ts'
+import type { ImageItem, SoundItem } from '../../src/types/media.ts'
 import * as downloadUtils from '../../src/utils/download.ts'
 
 function makeImageItem(overrides: Partial<ImageItem> = {}): ImageItem {

@@ -1,9 +1,5 @@
 import { zip } from 'fflate'
-
-interface ZipSourceItem {
-  outputName: string
-  compressedBlob: Blob | null
-}
+import type { ZipSourceItem } from '../types/media.ts'
 
 export function triggerUrlDownload(url: string, filename: string): void {
   const link = document.createElement('a')

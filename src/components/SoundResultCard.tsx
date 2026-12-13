@@ -1,14 +1,8 @@
 import { RESULTS_TEXT, SOUND_COMPRESS_CONFIG } from '../constants/compression.ts'
 import { useAudioPreview } from '../hooks/useAudioPreview.ts'
-import type { SoundItem } from '../types.ts'
+import type { SoundResultCardProps } from '../types/components.ts'
 import { formatDuration } from '../utils/compressSound.ts'
 import { ResultRow } from './ResultRow.tsx'
-
-interface SoundResultCardProps {
-  item: SoundItem
-  onRemove: (id: string) => void
-  onDownloaded?: (id: string) => void
-}
 
 export function SoundResultCard({
   item,

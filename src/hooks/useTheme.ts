@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { ThemeMode } from '../types.ts'
+import type { ThemeMode } from '../types/navigation.ts'
 
 export function getInitialTheme(): ThemeMode {
   const docTheme = document.documentElement.dataset.theme

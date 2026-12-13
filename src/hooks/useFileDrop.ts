@@ -1,9 +1,5 @@
 import { type ChangeEvent, type DragEvent, type KeyboardEvent, useRef, useState } from 'react'
-
-interface UseFileDropOptions {
-  disabled: boolean
-  onFilesSelected: (files: File[]) => void
-}
+import type { UseFileDropOptions } from '../types/hooks.ts'
 
 export function useFileDrop({ disabled, onFilesSelected }: UseFileDropOptions) {
   const inputRef = useRef<HTMLInputElement>(null)

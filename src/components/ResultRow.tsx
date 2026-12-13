@@ -1,19 +1,8 @@
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
 import { RESULTS_TEXT } from '../constants/compression.ts'
-import type { BaseMediaItem } from '../types.ts'
+import type { ResultRowProps } from '../types/components.ts'
 import { triggerUrlDownload } from '../utils/download.ts'
 import { formatBytes, getCompressionStats } from '../utils/format.ts'
-
-interface ResultRowProps {
-  item: BaseMediaItem
-  meta?: string
-  media: ReactNode
-  onRemove: (id: string) => void
-  onDownloaded?: (id: string) => void
-  processingLabel?: string
-  fallbackError?: string
-}
 
 export function ResultRow({
   item,

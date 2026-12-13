@@ -1,18 +1,10 @@
 import { AnimatePresence } from 'motion/react'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { RESULTS_TEXT } from '../constants/compression.ts'
-import type { BaseMediaItem } from '../types.ts'
+import type { CompressionResultsSectionProps } from '../types/components.ts'
+import type { BaseMediaItem } from '../types/media.ts'
 import { downloadItemsAsZip } from '../utils/download.ts'
 import { formatBytes, summarizeCompressionItems } from '../utils/format.ts'
-
-interface CompressionResultsSectionProps<T extends BaseMediaItem> {
-  items: T[]
-  zipFilename: string
-  ariaLabel: string
-  renderItem: (item: T) => ReactNode
-  onClearAll: () => void
-  onDownloaded?: (ids: string[]) => void
-}
 
 export function CompressionResultsSection<T extends BaseMediaItem>({
   items,

@@ -1,12 +1,6 @@
 import { RESULTS_TEXT } from '../constants/compression.ts'
-import type { ImageItem } from '../types.ts'
+import type { ImageResultCardProps } from '../types/components.ts'
 import { ResultRow } from './ResultRow.tsx'
-
-interface ImageResultCardProps {
-  item: ImageItem
-  onRemove: (id: string) => void
-  onDownloaded?: (id: string) => void
-}
 
 export function ImageResultCard({
   item,

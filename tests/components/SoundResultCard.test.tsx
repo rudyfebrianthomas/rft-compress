@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { SoundResultCard } from '../../src/components/SoundResultCard.tsx'
-import type { SoundItem } from '../../src/types.ts'
+import type { SoundItem } from '../../src/types/media.ts'
 
 function makeSoundItem(overrides: Partial<SoundItem> = {}): SoundItem {
   return {

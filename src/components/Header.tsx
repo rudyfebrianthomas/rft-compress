@@ -1,12 +1,7 @@
 import { motion } from 'motion/react'
 import { Link, useLocation } from 'wouter'
 import { NAV_ITEMS, PAGE_ROUTES, SITE_TEXT } from '../constants/navigation.ts'
-import type { ThemeMode } from '../types.ts'
-
-interface HeaderProps {
-  theme: ThemeMode
-  onToggleTheme: () => void
-}
+import type { HeaderProps } from '../types/components.ts'
 
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const [location] = useLocation()

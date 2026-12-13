@@ -1,20 +1,7 @@
 import { ImageResultCard } from '../components/ImageResultCard.tsx'
 import { MediaCompressPage } from '../components/MediaCompressPage.tsx'
 import { IMAGE_COMPRESS_CONFIG } from '../constants/compression.ts'
-import type { ImageItem } from '../types.ts'
-
-interface CompressImagePageProps {
-  items: ImageItem[]
-  quality: number
-  duplicateNotice?: string
-  uploadError?: string
-  onQualityChange: (quality: number) => void
-  onFilesSelected: (files: File[]) => void
-  onRecompressAll: () => void
-  onMarkDownloaded?: (ids: string[]) => void
-  onRemoveItem: (id: string) => void
-  onClearAll: () => void
-}
+import type { CompressImagePageProps } from '../types/components.ts'
 
 export function CompressImagePage({
   items,

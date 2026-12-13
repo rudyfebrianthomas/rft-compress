@@ -1,4 +1,4 @@
-import type { PageId } from '../types.ts'
+import type { NavItem, PageId } from '../types/navigation.ts'
 
 export const PAGE_ROUTES: Record<PageId, string> = {
   home: '/',
@@ -16,11 +16,7 @@ export const SITE_TEXT = {
   footerTagline: 'Local Image & Audio',
 } as const
 
-export const NAV_ITEMS: ReadonlyArray<{
-  id: PageId
-  label: string
-  path: string
-}> = [
+export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   { id: 'home', label: 'Home', path: PAGE_ROUTES.home },
   { id: 'image', label: 'Image', path: PAGE_ROUTES.image },
   { id: 'sound', label: 'Audio', path: PAGE_ROUTES.sound },

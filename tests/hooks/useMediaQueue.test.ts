@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UPLOAD_ERROR_HIDE_MS } from '../../src/constants/compression.ts'
 import { useMediaQueue } from '../../src/hooks/useMediaQueue.ts'
-import type { BaseMediaItem } from '../../src/types.ts'
+import type { BaseMediaItem } from '../../src/types/media.ts'
 
 describe('useMediaQueue', () => {
   const originalCreateObjectURL = URL.createObjectURL

@@ -1,12 +1,4 @@
-import type { PageId } from '../types.ts'
-
-interface HomeToolCard {
-  id: Extract<PageId, 'image' | 'sound'>
-  title: string
-  formats: string
-  description: string
-  action: string
-}
+import type { HomeToolCard } from '../types/navigation.ts'
 
 export const HOME_TEXT = {
   title: 'Compress images and audio',

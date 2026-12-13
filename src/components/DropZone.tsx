@@ -1,17 +1,7 @@
 import { motion } from 'motion/react'
 import { IMAGE_COMPRESS_CONFIG } from '../constants/compression.ts'
 import { useFileDrop } from '../hooks/useFileDrop.ts'
-
-interface DropZoneProps {
-  onFilesSelected: (files: File[]) => void
-  disabled?: boolean
-  accept?: string
-  ariaLabel?: string
-  idleTitle?: string
-  dragTitle?: string
-  formatHint?: string
-  buttonLabel?: string
-}
+import type { DropZoneProps } from '../types/components.ts'
 
 export function DropZone({
   onFilesSelected,

@@ -1,15 +1,6 @@
 import { Mp3Encoder } from '@breezystack/lamejs'
+import type { CompressedSoundResult, FileDescriptor } from '../types/media.ts'
 import { replaceExtension } from './format.ts'
-
-export interface CompressedSoundResult {
-  blob: Blob
-  duration: number
-  sampleRate: number
-  channels: number
-  bitrate: number
-  outputName: string
-  format: 'MP3'
-}
 
 const LAME_SAMPLE_RATES = new Set([
   8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000,
@@ -17,7 +8,7 @@ const LAME_SAMPLE_RATES = new Set([
 
 const AUDIO_EXT_RE = /\.(mp3|wav|ogg|flac|m4a|aac|webm|opus|aiff|wma)$/i
 
-export function isAudioFile(file: { type: string; name: string }): boolean {
+export function isAudioFile(file: FileDescriptor): boolean {
   return file.type.startsWith('audio/') || AUDIO_EXT_RE.test(file.name)
 }
 

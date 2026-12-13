@@ -1,38 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { UPLOAD_ERROR_HIDE_MS } from '../constants/compression.ts'
-import type { BaseMediaItem } from '../types.ts'
+import type { UseMediaQueueOptions } from '../types/hooks.ts'
+import type { BaseMediaItem } from '../types/media.ts'
 import { partitionNewFiles } from '../utils/format.ts'
 import {
   formatDuplicateNotice,
   formatInvalidFormatError,
   revokeItemUrls,
 } from '../utils/mediaItems.ts'
-
-type RunBatchFn = <T extends BaseMediaItem>(
-  entries: T[],
-  label: string,
-  runner: (entry: T) => Promise<void>,
-) => Promise<void>
-
-interface UseMediaQueueOptions<
-  TItem extends BaseMediaItem,
-  TSetting,
-  TResult extends { blob: Blob },
-> {
-  setting: TSetting
-  loadingLabel: string
-  allowedFormats: string
-  isSupported: (file: File) => boolean
-  createPending: (file: File, fileKey: string, setting: TSetting) => TItem
-  compress: (file: File, setting: TSetting) => Promise<TResult>
-  applyResult: (
-    item: TItem,
-    result: TResult,
-    setting: TSetting,
-    compressedUrl: string,
-  ) => TItem
-  runBatch: RunBatchFn
-}
 
 export function useMediaQueue<
   TItem extends BaseMediaItem,

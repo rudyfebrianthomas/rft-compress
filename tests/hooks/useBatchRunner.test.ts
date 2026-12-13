@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { useBatchRunner } from '../../src/hooks/useBatchRunner.ts'
-import type { BaseMediaItem } from '../../src/types.ts'
+import type { BaseMediaItem } from '../../src/types/media.ts'
 
 function makeEntry(name: string): BaseMediaItem {
   return {

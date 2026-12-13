@@ -11,7 +11,7 @@ export default mergeConfig(
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],
-        exclude: ['src/main.tsx', 'src/vite-env.d.ts', 'src/types.ts'],
+        exclude: ['src/main.tsx', 'src/vite-env.d.ts', 'src/types/**'],
       },
     },
   }),

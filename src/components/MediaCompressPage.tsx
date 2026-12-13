@@ -1,37 +1,8 @@
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
-import type { BaseMediaItem } from '../types.ts'
+import type { MediaCompressPageProps } from '../types/components.ts'
+import type { BaseMediaItem } from '../types/media.ts'
 import { CompressionResultsSection } from './CompressionResultsSection.tsx'
 import { DropZone } from './DropZone.tsx'
-
-interface DropZoneCopy {
-  accept: string
-  ariaLabel: string
-  idleTitle: string
-  dragTitle: string
-  formatHint: string
-  buttonLabel: string
-}
-
-interface MediaCompressPageProps<T extends BaseMediaItem> {
-  title: string
-  subtitle: string
-  sectionAriaLabel: string
-  controls: ReactNode
-  hasStaleSetting: boolean
-  reapplyLabel: string
-  dropZone: DropZoneCopy
-  items: T[]
-  zipFilename: string
-  resultsAriaLabel: string
-  duplicateNotice?: string
-  uploadError?: string
-  onFilesSelected: (files: File[]) => void
-  onRecompressAll: () => void
-  onMarkDownloaded?: (ids: string[]) => void
-  onClearAll: () => void
-  renderItem: (item: T) => ReactNode
-}
 
 export function MediaCompressPage<T extends BaseMediaItem>({
   title,

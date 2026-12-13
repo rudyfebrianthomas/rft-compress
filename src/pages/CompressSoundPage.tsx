@@ -1,20 +1,7 @@
 import { MediaCompressPage } from '../components/MediaCompressPage.tsx'
 import { SoundResultCard } from '../components/SoundResultCard.tsx'
 import { SOUND_COMPRESS_CONFIG } from '../constants/compression.ts'
-import type { SoundItem } from '../types.ts'
-
-interface CompressSoundPageProps {
-  items: SoundItem[]
-  bitrate: number
-  duplicateNotice?: string
-  uploadError?: string
-  onBitrateChange: (bitrate: number) => void
-  onFilesSelected: (files: File[]) => void
-  onRecompressAll: () => void
-  onMarkDownloaded?: (ids: string[]) => void
-  onRemoveItem: (id: string) => void
-  onClearAll: () => void
-}
+import type { CompressSoundPageProps } from '../types/components.ts'
 
 export function CompressSoundPage({
   items,

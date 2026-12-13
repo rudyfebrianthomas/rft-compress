@@ -1,13 +1,9 @@
-interface CompressionStats {
-  savedBytes: number
-  percent: number
-  description: string
-}
-
-interface AcceptedFile<T extends { name: string; size: number; lastModified?: number; type: string } = File> {
-  file: T
-  key: string
-}
+import type {
+  AcceptedFile,
+  CompressionBatchSummary,
+  CompressionStats,
+  FileSignatureSource,
+} from '../types/media.ts'
 
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 B'
@@ -39,13 +35,6 @@ export function getCompressionStats(
   }
 }
 
-interface CompressionBatchSummary<T> {
-  readyItems: T[]
-  totalOriginal: number
-  totalCompressed: number
-  overallStats: CompressionStats | null
-}
-
 export function summarizeCompressionItems<
   T extends { status: string; originalSize: number; compressedSize: number },
 >(items: T[]): CompressionBatchSummary<T> {
@@ -74,18 +63,11 @@ export function replaceExtension(filename: string, nextExt: string): string {
   return `${base}.${nextExt}`
 }
 
-function getFileSignature(file: {
-  name: string
-  size: number
-  lastModified?: number
-  type: string
-}): string {
+function getFileSignature(file: FileSignatureSource): string {
   return `${file.name}::${file.size}::${file.lastModified ?? 0}::${file.type}`
 }
 
-export function partitionNewFiles<
-  T extends { name: string; size: number; lastModified?: number; type: string },
->(
+export function partitionNewFiles<T extends FileSignatureSource>(
   fileList: T[],
   existingItems: Array<{ fileKey?: string; file: T }>,
   isSupported: (file: T) => boolean,

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import type { BaseMediaItem, LoadingState } from '../types.ts'
+import type { BaseMediaItem, LoadingState } from '../types/media.ts'
 
 export function useBatchRunner() {
   const [loadingState, setLoadingState] = useState<LoadingState | null>(null)
