@@ -1,125 +1,104 @@
-# RFT Compress
+# rft-compress
 
-[![React](https://img.shields.io/badge/React-19.3-61DAFB?style=for-the-badge&logo=react&logoColor=18181B)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
-[![WebAssembly](https://img.shields.io/badge/WebAssembly-654FF0?style=for-the-badge&logo=webassembly&logoColor=white)](https://webassembly.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-18181B?style=for-the-badge)](./LICENSE)
+[![React](https://img.shields.io/badge/React-19.3.1-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.3.6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.5-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
-Client-side media compression app for converting images to WebP, optimizing animated GIFs, and encoding audio files to MP3 directly in the browser. All decoding, encoding, previewing, and ZIP bundling run locally in memory with zero server uploads.
+Privacy-first client-side image and audio compressor built with React 19, TypeScript, WebAssembly codecs, and Tailwind CSS v4. Converts static images to WebP, shrinks animated GIFs with Gifsicle, and encodes audio files to MP3 entirely in memory inside your browser with zero server uploads.
 
-Live app: [https://rft-compress.vercel.app/](https://rft-compress.vercel.app/)
+🔗 **Live Demo:** [rft-compress.vercel.app](https://rft-compress.vercel.app)
 
-![RFT Compress preview](public/preview.webp)
+![RFT Compress Preview](public/preview.webp)
 
 ## ✨ Features
 
-### 🏠 Home (`/`)
-
-- **Tool launcher**: Cards for **Compress Image** (`/image`) and **Compress Audio** (`/sound`) with supported format summaries and direct navigation to `/about`.
-
-### 🖼️ Image Compression (`/image`)
-
-- **Supported inputs**: Accepts `PNG`, `JPG`/`JPEG`, `WebP`, `BMP`, `AVIF`, and `GIF` via file extension or MIME type.
-- **Format-aware encoding**: Converts static images (`PNG`, `JPG`, `WebP`, `BMP`, `AVIF`) to `.webp` via WebAssembly `libwebp` (`@jsquash/webp`), and optimizes `.gif` files in place with lossy LZW compression via `gifsicle-wasm-browser` (`-O2` up to 5 MB, `-O1` above 5 MB).
-- **Quality control & recompression**: Range slider from `30%` to `95%` in `5%` increments (default `80%`). Changing the slider after files finish reveals a **Re-apply** button to re-encode the current queue at the new quality.
-- **Upload validation**: Drag-and-drop zone and keyboard-accessible picker (`Enter` or `Space`) support multi-file selection, skip duplicate files (matched by name, size, lastModified, and MIME type) with a status notice, and display an unsupported-format alert that clears after 5 seconds.
-- **Previews & downloads**: Displays checkerboard thumbnails, output dimensions (`width×height`), original vs. compressed size, percentage saved (or a notice when output is equal/larger), `Download` / `Downloaded` status per item, single-item removal, queue clear, and batch export to `compressed-images.zip`.
-
-### 🎵 Audio Compression (`/sound`)
-
-- **Supported inputs**: Accepts `WAV`, `MP3`, `OGG`, `FLAC`, `M4A`, `AAC`, `WebM`, `OPUS`, `AIFF`, `WMA`, and `audio/*` MIME types.
-- **MP3 encoding & normalization**: Decodes audio through the browser `AudioContext`, resamples non-LAME sample rates to `44100 Hz` with `OfflineAudioContext`, clamps channels to mono or stereo, and encodes PCM chunks (`1152` samples) to `.mp3` using `@breezystack/lamejs`.
-- **Bitrate presets & recompression**: Toggle pills for `64k`, `96k`, `128k` (default), and `192k` with `Re-apply` support when the selected bitrate differs from encoded items.
-- **Inline playback & batch export**: Built-in play/pause button per track alongside duration (`m:ss`), sample rate (`kHz`), channel label (`Mono` / `Stereo`), individual downloads, and batch export to `compressed-sound.zip`.
-
-### ℹ️ About & UI Behavior (`/about`)
-
-- **Usage guide & format matrix**: Documents the 3-step workflow and input/output/encoder table on `/about`.
-- **Theme & accessibility**: Light/dark theme toggle persisted in `localStorage` (`theme`) with system preference detection, an inline pre-paint script in `index.html` to avoid flash, a skip-to-content link, `MotionConfig reducedMotion="user"`, and a modal progress overlay (`LoadingOverlay`) that locks background interaction (`inert`) while processing.
+- **Image Compression (`/image`, `CompressImagePage`)**:
+  - Converts `PNG`, `JPG`/`JPEG`, `WebP`, `BMP`, and `AVIF` images into WebP (`@jsquash/webp`), and optimizes `GIF` files with lossy LZW (`gifsicle-wasm-browser`, using `-O1` above `5 MB` and `-O2` otherwise).
+  - Adjustable quality slider (`30%`–`95%` in `5%` steps, defaulting to `80%`) with stale-setting detection and one-click `Re-apply` batch recompression.
+  - Displays checkerboard thumbnail previews, natural dimensions (`width × height`), byte savings percentages, and single-file or collision-safe ZIP download (`compressed-images.zip` via `fflate`).
+- **Audio Compression (`/sound`, `CompressSoundPage`)**:
+  - Decodes `WAV`, `MP3`, `OGG`, `FLAC`, `M4A`, `AAC`, and `WebM` audio through the browser Web Audio API, normalizes non-LAME sample rates to `44.1 kHz` via `OfflineAudioContext`, and encodes to MP3 (`@breezystack/lamejs`).
+  - Selectable bitrate presets (`64k`, `96k`, `128k`, `192k`, defaulting to `128k`) with `Re-apply` support.
+  - Shows duration, kHz sample rate, `Mono`/`Stereo` label, inline `<audio>` play/pause preview (`useAudioPreview`), and single or ZIP export (`compressed-sound.zip`).
+- **Shared Queue, Accessibility & Shell (`/`, `/about`, `App`)**:
+  - Drag-and-drop and keyboard-accessible file picker (`useFileDrop`), duplicate-file skipping, auto-dismissing invalid-format error alerts (`5000 ms`), and modal `LoadingOverlay` with `inert` background locking.
+  - Light/dark theme persistence (`useTheme`), reduced-motion-aware `motion/react` transitions, skip-to-content link, and `/about` format guide.
 
 ## 🧱 Architecture
 
-RFT Compress runs entirely as a single-page application in the browser with no backend API or file storage. Files stay in memory as `File` and `Blob` objects, and object URLs are revoked when items are replaced, removed, cleared, or when queues unmount.
+All decoding, encoding, and ZIP packaging execute locally in browser memory via `useMediaQueue` and `useBatchRunner`. Object URLs created for previews and compressed blobs are tracked and revoked on item removal, queue clear, or unmount (`revokeItemUrls`).
 
 ```mermaid
 flowchart LR
-  A["DropZone / File Picker"] --> B["partitionNewFiles()"]
-  B -->|Unsupported| C["Auto-dismissing Error Banner (5s)"]
-  B -->|Duplicate| D["Duplicate Status Notice"]
-  B -->|Accepted| E["useMediaQueue + useBatchRunner"]
-  E -->|Static Image| F["Canvas Decode -> @jsquash/webp -> .webp"]
-  E -->|GIF| G["gifsicle-wasm-browser (-O1/-O2) -> .gif"]
-  E -->|Audio| H["AudioContext + OfflineAudioContext -> lamejs -> .mp3"]
-  F --> I["ResultRow + ObjectURL Preview"]
-  G --> I
-  H --> I
-  I -->|Single| J["Direct Blob Download"]
-  I -->|Batch| K["fflate (level 0) -> .zip Download"]
+  DROP["DropZone (useFileDrop)"] -->|"Filter & dedupe"| QUEUE["useMediaQueue + useBatchRunner"]
+  QUEUE -->|"Static images"| WEBP["@jsquash/webp -> .webp"]
+  QUEUE -->|"GIFs"| GIF["gifsicle-wasm-browser -> .gif"]
+  QUEUE -->|"Audio"| MP3["Web Audio + @breezystack/lamejs -> .mp3"]
+  WEBP & GIF & MP3 --> OUT["ResultRow / fflate ZIP Download"]
+
+  style DROP fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a
+  style QUEUE fill:#fefce8,stroke:#eab308,color:#713f12
+  style WEBP fill:#ecfdf5,stroke:#10b981,color:#065f46
+  style GIF fill:#f5f3ff,stroke:#8b5cf6,color:#4c1d95
+  style MP3 fill:#fff7ed,stroke:#f97316,color:#7c2d12
+  style OUT fill:#f4f4f5,stroke:#71717a,color:#27272a
 ```
 
 > [!NOTE]
-> All compression runs locally on the client thread with short event-loop yields (`16 ms` between batch items in `useBatchRunner` and periodic yields every `40` MP3 frames in `encodePcmToMp3`) so the progress dialog remains responsive without a server worker.
+> `vite.config.ts` excludes `@jsquash/webp` from dependency pre-bundling (`optimizeDeps.exclude`) so its WebAssembly binaries resolve cleanly at runtime.
 
 > [!IMPORTANT]
-> Browser decoding relies on `createImageBitmap` (with `HTMLImageElement` + `Canvas` fallback) for images and `AudioContext.decodeAudioData` for audio, so decode support for formats like AVIF or M4A depends on the host browser. Vite also excludes `@jsquash/webp` from `optimizeDeps` in `vite.config.ts` so its WebAssembly asset loads cleanly.
+> Because processing runs in browser memory, very large media batches are bounded by local tab memory and browser Web Audio codec support.
 
 ## 🛠️ Tech Stack
 
 | Category | Technology | Role |
-| :--- | :--- | :--- |
-| Framework | React `19.3.1` | Component UI and state management |
-| Language | TypeScript `7.0.2` | Strict static typing across app and tests |
-| Routing | Wouter `3.13.0` | Lightweight client-side routing (`/`, `/image`, `/sound`, `/about`) |
-| Styling | Tailwind CSS `4.3.5` (`@tailwindcss/vite`) | Utility styling and CSS custom property theming |
-| Typography | `@fontsource-variable/commissioner` `5.3.0`, DM Mono | Display, body, and tabular numeric typography |
-| Animation | Motion `14.14.0` | Page transitions, nav indicator pill, reduced-motion support |
-| Image Codecs | `@jsquash/webp` `1.5.0`, `gifsicle-wasm-browser` `1.5.19` | WebAssembly WebP encoding and lossy GIF optimization |
-| Audio Codec | `@breezystack/lamejs` `1.2.7` | Client-side MP3 encoding from Web Audio PCM buffers |
-| Archiving | `fflate` `0.8.3` | Uncompressed (`level: 0`) client-side `.zip` bundling |
-| Build & Lint | Vite `8.3.6`, Oxlint `1.90.0` | Dev server, production bundle, React/OXC linting |
-| Testing | Vitest `5.1.0`, `@vitest/coverage-v8`, Testing Library, jsdom `31.0.1` | Unit, hook, component, and coverage testing |
+| --- | --- | --- |
+| Framework | React (`^19.3.1`) + Wouter (`^3.13.0`) | UI components and lightweight client routing |
+| Language | TypeScript (`^7.0.2`) | Strict type checking across `app`, `node`, and `test` configs |
+| Build Tool | Vite (`^8.3.6`) + `@vitejs/plugin-react` | Dev server and production bundling |
+| Styling | Tailwind CSS (`^4.3.5`) + `@tailwindcss/vite` | Custom theme tokens, dark mode, and utility styling |
+| Motion & Fonts | `motion` (`^14.14.0`), `@fontsource-variable/commissioner` | Reduced-motion-safe transitions and bundled display/sans font |
+| Codecs & Zip | `@jsquash/webp`, `gifsicle-wasm-browser`, `@breezystack/lamejs`, `fflate` | Client-side WebP, GIF, MP3 encoding and zero-compression ZIP archiving |
+| Testing & Lint | Vitest (`^5.1.0`), Testing Library, `jsdom`, `oxlint` (`^1.90.0`) | Unit, hook, component, and page tests plus fast linting |
 
 ## 🚀 Getting Started
 
-### Prerequisites
+1. **Install dependencies**:
 
-- Node.js (LTS recommended) and npm
+   ```bash
+   npm install
+   ```
 
-### Local Setup
+2. **Start the development server**:
 
-```bash
-git clone https://github.com/rudyfebrianthomas/rft-compress.git
-cd rft-compress
-npm install
-npm run dev
-```
-
-No `.env` file or environment variables are required.
+   ```bash
+   npm run dev
+   ```
 
 ## 📜 Scripts
 
 ```bash
-npm run dev            # Start the Vite development server
-npm run build          # Build the production bundle with Vite
-npm run preview        # Preview the production build locally
-npm run typecheck      # Run TypeScript type checking (tsc -b)
-npm run lint           # Run Oxlint across the repository
-npm run test           # Run the Vitest suite once
-npm run test:watch     # Run Vitest in watch mode
-npm run test:coverage  # Run Vitest with V8 coverage reporting
+npm run dev           # Start Vite dev server
+npm run build         # Build production bundle
+npm run preview       # Preview production bundle locally
+npm run typecheck     # Run tsc -b across app, node, and test tsconfigs
+npm run lint          # Run oxlint
+npm run test          # Run Vitest suite once
+npm run test:run      # Alias for single-pass Vitest run
+npm run test:watch    # Run Vitest in watch mode
+npm run test:coverage # Run Vitest with V8 coverage report
 ```
 
 ## 🧪 Testing
 
-Vitest runs in a `jsdom` environment configured in `vitest.config.ts`, `tsconfig.test.json`, and `tests/setup.ts` (scoped to `tests/**/*.test.{ts,tsx}`):
+Vitest runs unit, hook, component, and page tests from `tests/` using `jsdom` and `@testing-library/react`:
 
-- `tests/App.test.tsx`: App shell routing, unknown-route redirects, and header theme toggle
-- `tests/components/`: `DropZone` (keyboard/drop/disabled) and `ResultRow` download states
-- `tests/pages/`: `CompressImagePage` and `CompressSoundPage` controls, `Re-apply`, and `Clear` flows
-- `tests/hooks/`: `useTheme`, `useBatchRunner`, and `useMediaQueue` state and timer transitions
-- `tests/utils/`: `compressImage`, `compressSound`, `download` (ZIP bundling), `format`, and `mediaItems`
+```bash
+npm run test:coverage
+```
 
 ## 📁 Project Structure
 
@@ -165,32 +144,18 @@ rft-compress/
 │   ├── main.tsx
 │   └── types.ts
 ├── tests/
-│   ├── components/
-│   │   ├── DropZone.test.tsx
-│   │   └── ResultRow.test.tsx
-│   ├── hooks/
-│   │   ├── useBatchRunner.test.ts
-│   │   ├── useMediaQueue.test.ts
-│   │   └── useTheme.test.ts
-│   ├── pages/
-│   │   └── MediaPages.test.tsx
-│   ├── utils/
-│   │   ├── compressImage.test.ts
-│   │   ├── compressSound.test.ts
-│   │   ├── download.test.ts
-│   │   ├── format.test.ts
-│   │   └── mediaItems.test.ts
+│   ├── setup.ts
 │   ├── App.test.tsx
-│   └── setup.ts
+│   ├── components/
+│   ├── hooks/
+│   ├── pages/
+│   └── utils/
 ├── index.html
-├── LICENSE
-├── package.json
 ├── tsconfig.json
-├── tsconfig.test.json
 ├── vite.config.ts
 └── vitest.config.ts
 ```
 
 ## 📄 License
 
-Licensed under the [MIT License](./LICENSE).
+Licensed under the [MIT License](LICENSE).
