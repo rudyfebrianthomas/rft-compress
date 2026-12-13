@@ -110,4 +110,70 @@ describe('compressImage', () => {
       command: ['-O1 --lossy=100 input.gif -o /out/out.gif'],
     })
   })
+
+  it('falls back to HTMLImageElement decoding and handles missing 2D context or dimension errors', async () => {
+    globalThis.createImageBitmap = vi
+      .fn()
+      .mockRejectedValue(new Error('bitmap unsupported'))
+
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:http://localhost/img')
+    const revokeSpy = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {})
+
+    const originalImage = globalThis.Image
+    class MockImage {
+      naturalWidth = 64
+      naturalHeight = 32
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      set src(_value: string) {
+        queueMicrotask(() => this.onload?.())
+      }
+    }
+    vi.stubGlobal('Image', MockImage)
+
+    const imageData = {
+      width: 64,
+      height: 32,
+      data: new Uint8ClampedArray(64 * 32 * 4),
+    } as ImageData
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      drawImage: vi.fn(),
+      getImageData: vi.fn().mockReturnValue(imageData),
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext
+
+    const staticFile = new File(['png'], 'fallback.png', { type: 'image/png' })
+    const webpResult = await compressImageFile(staticFile, 0.7)
+    expect(webpResult.width).toBe(64)
+    expect(webpResult.height).toBe(32)
+    expect(revokeSpy).toHaveBeenCalledWith('blob:http://localhost/img')
+
+    // Missing 2D context throws clearly
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue(null)
+    await expect(compressToWebp(staticFile, 0.7)).rejects.toThrow(
+      'Canvas 2D context is unavailable.',
+    )
+
+    // GIF dimension probe falls back to 0x0 if image decoding fails
+    class BrokenImage {
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      set src(_value: string) {
+        queueMicrotask(() => this.onerror?.())
+      }
+    }
+    vi.stubGlobal('Image', BrokenImage)
+    gifsicleRunMock.mockResolvedValueOnce([
+      new Blob(['gif'], { type: 'image/gif' }),
+    ])
+    const gifRes = await compressGif(
+      new File(['gif'], 'broken-dim.gif', { type: 'image/gif' }),
+      0.8,
+    )
+    expect(gifRes.width).toBe(0)
+    expect(gifRes.height).toBe(0)
+
+    vi.stubGlobal('Image', originalImage)
+  })
 })

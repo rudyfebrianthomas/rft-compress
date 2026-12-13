@@ -1,6 +1,11 @@
 import { unzipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
-import { buildZipBytes, getUniqueFilename } from '../../src/utils/download.ts'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  buildZipBytes,
+  downloadItemsAsZip,
+  getUniqueFilename,
+  triggerUrlDownload,
+} from '../../src/utils/download.ts'
 
 describe('download utilities', () => {
   it('generates collision-safe filenames with numeric suffixes', () => {
@@ -23,5 +28,32 @@ describe('download utilities', () => {
     expect(Object.keys(entries).sort()).toEqual(['clip (2).mp3', 'clip.mp3'])
     expect(new TextDecoder().decode(entries['clip.mp3'])).toBe('first')
     expect(new TextDecoder().decode(entries['clip (2).mp3'])).toBe('second')
+  })
+
+  it('triggers anchor download and ZIP blob download with delayed URL cleanup', async () => {
+    vi.useFakeTimers()
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {})
+    const createSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:http://localhost/archive.zip')
+    const revokeSpy = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {})
+
+    triggerUrlDownload('blob:http://localhost/single', 'single.webp')
+    expect(clickSpy).toHaveBeenCalledTimes(1)
+
+    await downloadItemsAsZip(
+      [{ outputName: 'clip.mp3', compressedBlob: new Blob(['data']) }],
+      'clips.zip',
+    )
+    expect(createSpy).toHaveBeenCalledTimes(1)
+    expect(clickSpy).toHaveBeenCalledTimes(2)
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(revokeSpy).toHaveBeenCalledWith('blob:http://localhost/archive.zip')
+    vi.useRealTimers()
   })
 })
