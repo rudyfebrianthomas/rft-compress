@@ -33,8 +33,12 @@ function AppShell() {
   const { theme, toggleTheme } = useTheme()
   const { loadingState, runBatch } = useBatchRunner()
 
-  const [quality, setQuality] = useState(0.8)
-  const [bitrate, setBitrate] = useState(128)
+  const [quality, setQuality] = useState<number>(
+    IMAGE_COMPRESS_CONFIG.defaultQuality,
+  )
+  const [bitrate, setBitrate] = useState<number>(
+    SOUND_COMPRESS_CONFIG.defaultBitrate,
+  )
 
   useEffect(() => {
     if (isFirstRenderRef.current) {

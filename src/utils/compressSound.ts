@@ -1,12 +1,15 @@
 import { Mp3Encoder } from '@breezystack/lamejs'
+import { SOUND_COMPRESS_CONFIG } from '../constants/compression.ts'
+import {
+  AUDIO_EXT_RE,
+  AUDIO_YIELD_EVERY_BLOCKS,
+  FALLBACK_SAMPLE_RATE,
+  LAME_SAMPLE_RATES,
+  MEDIA_ERRORS,
+  MP3_FRAME_SIZE,
+} from '../constants/media.ts'
 import type { CompressedSoundResult, FileDescriptor } from '../types/media.ts'
 import { replaceExtension } from './format.ts'
-
-const LAME_SAMPLE_RATES = new Set([
-  8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000,
-])
-
-const AUDIO_EXT_RE = /\.(mp3|wav|ogg|flac|m4a|aac|webm|opus|aiff|wma)$/i
 
 export function isAudioFile(file: FileDescriptor): boolean {
   return file.type.startsWith('audio/') || AUDIO_EXT_RE.test(file.name)
@@ -35,10 +38,16 @@ async function normalizeSampleRate(
   if (LAME_SAMPLE_RATES.has(audioBuffer.sampleRate)) {
     return audioBuffer
   }
-  const targetRate = 44100
   const channels = Math.min(2, audioBuffer.numberOfChannels || 1)
-  const frameCount = Math.max(1, Math.ceil(audioBuffer.duration * targetRate))
-  const offline = new OfflineAudioContext(channels, frameCount, targetRate)
+  const frameCount = Math.max(
+    1,
+    Math.ceil(audioBuffer.duration * FALLBACK_SAMPLE_RATE),
+  )
+  const offline = new OfflineAudioContext(
+    channels,
+    frameCount,
+    FALLBACK_SAMPLE_RATE,
+  )
   const source = offline.createBufferSource()
   source.buffer = audioBuffer
   source.connect(offline.destination)
@@ -49,25 +58,24 @@ async function normalizeSampleRate(
 export async function encodePcmToMp3(
   channelsData: Float32Array[],
   sampleRate: number,
-  bitrate = 128,
+  bitrate: number = SOUND_COMPRESS_CONFIG.defaultBitrate,
   shouldYield = false,
 ): Promise<Array<Uint8Array<ArrayBuffer>>> {
   const channels = channelsData.length >= 2 ? 2 : 1
   const encoder = new Mp3Encoder(channels, sampleRate, bitrate)
   const left = floatToInt16(channelsData[0])
   const right = channels === 2 ? floatToInt16(channelsData[1]) : null
-  const chunkSize = 1152
   const parts: Array<Uint8Array<ArrayBuffer>> = []
 
-  for (let i = 0, block = 0; i < left.length; i += chunkSize, block++) {
-    const leftChunk = left.subarray(i, i + chunkSize)
+  for (let i = 0, block = 0; i < left.length; i += MP3_FRAME_SIZE, block++) {
+    const leftChunk = left.subarray(i, i + MP3_FRAME_SIZE)
     const encoded = right
-      ? encoder.encodeBuffer(leftChunk, right.subarray(i, i + chunkSize))
+      ? encoder.encodeBuffer(leftChunk, right.subarray(i, i + MP3_FRAME_SIZE))
       : encoder.encodeBuffer(leftChunk)
     if (encoded.length > 0) {
       parts.push(new Uint8Array(encoded))
     }
-    if (shouldYield && block % 40 === 39) {
+    if (shouldYield && block % AUDIO_YIELD_EVERY_BLOCKS === AUDIO_YIELD_EVERY_BLOCKS - 1) {
       await new Promise((resolve) => setTimeout(resolve, 0))
     }
   }
@@ -82,14 +90,14 @@ export async function encodePcmToMp3(
 
 export async function compressSoundFile(
   file: File,
-  bitrate = 128,
+  bitrate: number = SOUND_COMPRESS_CONFIG.defaultBitrate,
 ): Promise<CompressedSoundResult> {
   const AudioCtx =
     window.AudioContext ||
     (window as Window & { webkitAudioContext?: typeof AudioContext })
       .webkitAudioContext
   if (!AudioCtx) {
-    throw new Error('Web Audio API is not supported in this browser.')
+    throw new Error(MEDIA_ERRORS.webAudioUnsupported)
   }
 
   const ctx = new AudioCtx()
@@ -98,7 +106,7 @@ export async function compressSoundFile(
     const arrayBuffer = await file.arrayBuffer()
     decoded = await ctx.decodeAudioData(arrayBuffer)
   } catch {
-    throw new Error(`Unable to decode audio file "${file.name}".`)
+    throw new Error(MEDIA_ERRORS.decodeAudioFailed(file.name))
   } finally {
     await ctx.close().catch(() => {})
   }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { UPLOAD_ERROR_HIDE_MS } from '../constants/compression.ts'
+import { MEDIA_ERRORS } from '../constants/media.ts'
 import type { UseMediaQueueOptions } from '../types/hooks.ts'
 import type { BaseMediaItem } from '../types/media.ts'
 import { partitionNewFiles } from '../utils/format.ts'
@@ -73,7 +74,9 @@ export function useMediaQueue<
                 ...item,
                 status: 'error',
                 error:
-                  err instanceof Error ? err.message : 'Compression failed.',
+                  err instanceof Error
+                    ? err.message
+                    : MEDIA_ERRORS.compressionFailed,
               }
             : item,
         ),

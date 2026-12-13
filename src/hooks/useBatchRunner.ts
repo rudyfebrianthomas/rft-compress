@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { BATCH_FRAME_YIELD_MS } from '../constants/media.ts'
 import type { BaseMediaItem, LoadingState } from '../types/media.ts'
 
 export function useBatchRunner() {
@@ -24,7 +25,7 @@ export function useBatchRunner() {
             prev ? { ...prev, currentName: entry.outputName } : prev,
           )
           // Yield a frame so the full-screen overlay paints progress before WASM/CPU work.
-          await new Promise((resolve) => setTimeout(resolve, 16))
+          await new Promise((resolve) => setTimeout(resolve, BATCH_FRAME_YIELD_MS))
           await runner(entry)
           setLoadingState((prev) =>
             prev ? { ...prev, completed: i + 1 } : prev,

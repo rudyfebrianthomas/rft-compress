@@ -1,5 +1,12 @@
 import encodeWebp from '@jsquash/webp/encode.js'
 import gifsicle from 'gifsicle-wasm-browser'
+import { IMAGE_COMPRESS_CONFIG } from '../constants/compression.ts'
+import {
+  GIF_LARGE_FILE_BYTES,
+  IMAGE_EXT_RE,
+  IMAGE_MIME_TYPES,
+  MEDIA_ERRORS,
+} from '../constants/media.ts'
 import type { CompressedImageResult, FileDescriptor } from '../types/media.ts'
 import { replaceExtension } from './format.ts'
 
@@ -9,18 +16,6 @@ interface DecodedDrawable {
   height: number
   cleanup: () => void
 }
-
-const IMAGE_MIME_TYPES = new Set([
-  'image/png',
-  'image/jpeg',
-  'image/jpg',
-  'image/webp',
-  'image/bmp',
-  'image/avif',
-  'image/gif',
-])
-
-const IMAGE_EXT_RE = /\.(png|jpe?g|webp|bmp|avif|gif)$/i
 
 export function isGifFile(file: FileDescriptor): boolean {
   return (
@@ -58,7 +53,7 @@ async function decodeDrawable(
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image()
     el.onload = () => resolve(el)
-    el.onerror = () => reject(new Error(`Unable to decode "${name}".`))
+    el.onerror = () => reject(new Error(MEDIA_ERRORS.decodeImageFailed(name)))
     el.src = objectUrl
   })
 
@@ -84,7 +79,7 @@ async function decodeToImageData(file: File): Promise<{
     canvas.width = width
     canvas.height = height
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas 2D context is unavailable.')
+    if (!ctx) throw new Error(MEDIA_ERRORS.canvasContextUnavailable)
     ctx.drawImage(drawable, 0, 0, width, height)
     return {
       imageData: ctx.getImageData(0, 0, width, height),
@@ -111,7 +106,7 @@ async function getImageDimensions(
 
 export async function compressToWebp(
   file: File,
-  quality = 0.8,
+  quality: number = IMAGE_COMPRESS_CONFIG.defaultQuality,
 ): Promise<CompressedImageResult> {
   const { imageData, width, height } = await decodeToImageData(file)
   const webpQuality = Math.max(1, Math.min(100, Math.round(quality * 100)))
@@ -128,10 +123,10 @@ export async function compressToWebp(
 
 export async function compressGif(
   file: File,
-  quality = 0.8,
+  quality: number = IMAGE_COMPRESS_CONFIG.defaultQuality,
 ): Promise<CompressedImageResult> {
   const lossy = Math.max(10, Math.min(180, Math.round((1 - quality) * 200)))
-  const optLevel = file.size > 5 * 1024 * 1024 ? '-O1' : '-O2'
+  const optLevel = file.size > GIF_LARGE_FILE_BYTES ? '-O1' : '-O2'
 
   const outFiles = await gifsicle.run({
     input: [{ file, name: 'input.gif' }],
@@ -139,7 +134,7 @@ export async function compressGif(
   })
 
   if (!Array.isArray(outFiles) || outFiles.length === 0) {
-    throw new Error(`Failed to compress "${file.name}".`)
+    throw new Error(MEDIA_ERRORS.gifCompressFailed(file.name))
   }
 
   const outputBlob = outFiles[0]
@@ -156,7 +151,7 @@ export async function compressGif(
 
 export async function compressImageFile(
   file: File,
-  quality = 0.8,
+  quality: number = IMAGE_COMPRESS_CONFIG.defaultQuality,
 ): Promise<CompressedImageResult> {
   if (isGifFile(file)) {
     return compressGif(file, quality)
