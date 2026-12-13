@@ -9,6 +9,7 @@ import {
   formatInvalidFormatError,
   revokeItemUrls,
 } from '../utils/mediaItems.ts'
+import { useTimedMessage } from './useTimedMessage.ts'
 
 export function useMediaQueue<
   TItem extends BaseMediaItem,
@@ -25,10 +26,9 @@ export function useMediaQueue<
   runBatch,
 }: UseMediaQueueOptions<TItem, TSetting, TResult>) {
   const itemsRef = useRef<TItem[]>([])
-  const errorTimerRef = useRef<number | undefined>(undefined)
   const [items, setItems] = useState<TItem[]>([])
   const [duplicateNotice, setDuplicateNotice] = useState('')
-  const [uploadError, setUploadError] = useState('')
+  const [uploadError, updateUploadError] = useTimedMessage(UPLOAD_ERROR_HIDE_MS)
 
   useEffect(() => {
     itemsRef.current = items
@@ -36,19 +36,9 @@ export function useMediaQueue<
 
   useEffect(() => {
     return () => {
-      window.clearTimeout(errorTimerRef.current)
       itemsRef.current.forEach(revokeItemUrls)
     }
   }, [])
-
-  function updateUploadError(message: string): void {
-    window.clearTimeout(errorTimerRef.current)
-    setUploadError(message)
-    if (!message) return
-    errorTimerRef.current = window.setTimeout(() => {
-      setUploadError('')
-    }, UPLOAD_ERROR_HIDE_MS)
-  }
 
   async function processEntry(
     id: string,
