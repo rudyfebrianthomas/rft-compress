@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { IMAGE_COMPRESS_CONFIG } from '../constants/compression.ts'
 import { useFileDrop } from '../hooks/useFileDrop.ts'
 import type { DropZoneProps } from '../types/components.ts'
+import { UploadIcon } from './icons/MediaIcons.tsx'
 
 export function DropZone({
   onFilesSelected,
@@ -60,27 +61,7 @@ export function DropZone({
             : 'border-border bg-bg text-ink group-hover:border-border-strong'
         }`}
       >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M12 15V4M12 4L7.5 8.5M12 4L16.5 8.5"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M4 15.5V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V15.5"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-          />
-        </svg>
+        <UploadIcon />
       </div>
 
       <p className="text-xl font-medium tracking-tight text-ink sm:text-2xl">

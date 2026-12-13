@@ -1,8 +1,10 @@
 import { motion } from 'motion/react'
 import { RESULTS_TEXT } from '../constants/compression.ts'
+import { ROW_TRANSITION_MOTION } from '../constants/motion.ts'
 import type { ResultRowProps } from '../types/components.ts'
 import { triggerUrlDownload } from '../utils/download.ts'
 import { formatBytes, getCompressionStats } from '../utils/format.ts'
+import { ResultRowActions } from './ResultRowActions.tsx'
 
 export function ResultRow({
   item,
@@ -27,10 +29,10 @@ export function ResultRow({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
+      initial={ROW_TRANSITION_MOTION.initial}
+      animate={ROW_TRANSITION_MOTION.animate}
+      exit={ROW_TRANSITION_MOTION.exit}
+      transition={ROW_TRANSITION_MOTION.transition}
       className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4"
     >
       <div className="flex min-w-0 items-center gap-4">
@@ -81,61 +83,14 @@ export function ResultRow({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
-        <button
-          type="button"
-          onClick={handleDownload}
-          disabled={!isReady}
-          className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-xs font-medium transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
-            item.downloaded
-              ? 'border border-border-strong bg-surface text-ink hover:bg-surface-elevated'
-              : 'bg-accent text-accent-ink hover:opacity-90'
-          }`}
-        >
-          {item.downloaded && (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M3.5 8.5L6.5 11.5L12.5 5"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
-          {item.downloaded
-            ? RESULTS_TEXT.downloadedLabel
-            : RESULTS_TEXT.downloadLabel}
-        </button>
-        <button
-          type="button"
-          onClick={() => onRemove(item.id)}
-          aria-label={`Remove ${item.outputName}`}
-          title={`Remove ${item.outputName}`}
-          className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink active:scale-[0.96]"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M4 4L12 12M12 4L4 12"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      </div>
+      <ResultRowActions
+        itemId={item.id}
+        outputName={item.outputName}
+        isReady={isReady}
+        downloaded={item.downloaded}
+        onDownload={handleDownload}
+        onRemove={onRemove}
+      />
     </motion.article>
   )
 }

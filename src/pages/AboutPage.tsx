@@ -1,16 +1,29 @@
-import { motion } from 'motion/react'
 import { Link } from 'wouter'
+import { PageTransition } from '../components/PageTransition.tsx'
 import { PAGE_ROUTES } from '../constants/navigation.ts'
 import { ABOUT_TEXT } from '../constants/pages.ts'
 
+const FORMAT_COLUMNS = [
+  {
+    key: 'input',
+    label: ABOUT_TEXT.formatColumns.input,
+    valueClassName: 'text-sm font-medium text-ink sm:text-base',
+  },
+  {
+    key: 'output',
+    label: ABOUT_TEXT.formatColumns.output,
+    valueClassName: 'font-mono text-sm font-medium text-ink sm:text-base',
+  },
+  {
+    key: 'method',
+    label: ABOUT_TEXT.formatColumns.method,
+    valueClassName: 'text-sm text-muted',
+  },
+] as const
+
 export function AboutPage() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: 'easeOut' }}
-      className="space-y-14"
-    >
+    <PageTransition className="space-y-14">
       <section className="space-y-4">
         <h1 className="max-w-2xl font-display text-3xl font-medium tracking-[-0.03em] text-ink sm:text-5xl">
           {ABOUT_TEXT.title}
@@ -58,28 +71,14 @@ export function AboutPage() {
               key={row.output}
               className="grid gap-3 p-5 sm:grid-cols-3 sm:items-center sm:gap-6"
             >
-              <div>
-                <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                  {ABOUT_TEXT.formatColumns.input}
-                </span>
-                <span className="text-sm font-medium text-ink sm:text-base">
-                  {row.input}
-                </span>
-              </div>
-              <div>
-                <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                  {ABOUT_TEXT.formatColumns.output}
-                </span>
-                <span className="font-mono text-sm font-medium text-ink sm:text-base">
-                  {row.output}
-                </span>
-              </div>
-              <div>
-                <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                  {ABOUT_TEXT.formatColumns.method}
-                </span>
-                <span className="text-sm text-muted">{row.method}</span>
-              </div>
+              {FORMAT_COLUMNS.map((column) => (
+                <div key={column.key}>
+                  <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                    {column.label}
+                  </span>
+                  <span className={column.valueClassName}>{row[column.key]}</span>
+                </div>
+              ))}
             </div>
           ))}
         </div>
@@ -99,6 +98,6 @@ export function AboutPage() {
           {ABOUT_TEXT.actions.sound}
         </Link>
       </div>
-    </motion.div>
+    </PageTransition>
   )
 }

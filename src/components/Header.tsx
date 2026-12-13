@@ -1,7 +1,9 @@
 import { motion } from 'motion/react'
 import { Link, useLocation } from 'wouter'
+import { NAV_PILL_TRANSITION } from '../constants/motion.ts'
 import { NAV_ITEMS, PAGE_ROUTES, SITE_TEXT } from '../constants/navigation.ts'
 import type { HeaderProps } from '../types/components.ts'
+import { BrandLogoIcon, MoonIcon, SunIcon } from './icons/MediaIcons.tsx'
 
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const [location] = useLocation()
@@ -17,31 +19,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           href={PAGE_ROUTES.home}
           className="inline-flex min-h-11 min-w-0 items-center gap-2 font-display text-sm font-semibold tracking-tight text-ink transition-opacity hover:opacity-75 sm:gap-2.5 sm:text-base"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0 text-ink"
-          >
-            <rect
-              x="2"
-              y="2"
-              width="14"
-              height="14"
-              rx="3.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M5.5 11.5L8.25 8.75L10.25 10.75L12.5 8.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <BrandLogoIcon />
           <span className="truncate">{SITE_TEXT.brand}</span>
         </Link>
 
@@ -63,7 +41,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      transition={NAV_PILL_TRANSITION}
                       className="absolute inset-x-0 inset-y-1.5 rounded-full bg-accent"
                     />
                   )}
@@ -86,27 +64,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             }
             className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink active:scale-[0.96]"
           >
-            {isDark ? (
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.75" />
-                <path
-                  d="M12 2.5V5M12 19V21.5M4.93 4.93L6.7 6.7M17.3 17.3L19.07 19.07M2.5 12H5M19 12H21.5M4.93 19.07L6.7 17.3M17.3 6.7L19.07 4.93"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                />
-              </svg>
-            ) : (
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M20.354 15.354A8.5 8.5 0 0 1 8.646 3.646 8.5 8.5 0 1 0 20.354 15.354Z"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
+            {isDark ? <SunIcon /> : <MoonIcon />}
           </button>
         </div>
       </div>

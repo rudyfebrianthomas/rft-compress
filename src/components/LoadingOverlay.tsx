@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
 import { RESULTS_TEXT } from '../constants/compression.ts'
+import { OVERLAY_FADE_MOTION } from '../constants/motion.ts'
 import type { LoadingOverlayProps } from '../types/components.ts'
 
 export function LoadingOverlay({
@@ -27,10 +28,10 @@ export function LoadingOverlay({
           aria-modal="true"
           aria-busy="true"
           aria-label={label}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
+          initial={OVERLAY_FADE_MOTION.initial}
+          animate={OVERLAY_FADE_MOTION.animate}
+          exit={OVERLAY_FADE_MOTION.exit}
+          transition={OVERLAY_FADE_MOTION.transition}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg/90 px-6 text-center backdrop-blur-xs"
         >
           <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-surface p-8">

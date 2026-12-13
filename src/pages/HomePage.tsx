@@ -1,16 +1,11 @@
-import { motion } from 'motion/react'
 import { Link } from 'wouter'
+import { PageTransition } from '../components/PageTransition.tsx'
 import { PAGE_ROUTES } from '../constants/navigation.ts'
 import { HOME_TEXT } from '../constants/pages.ts'
 
 export function HomePage() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: 'easeOut' }}
-      className="space-y-10"
-    >
+    <PageTransition>
       <section className="space-y-3">
         <h1 className="max-w-2xl font-display text-3xl font-medium tracking-[-0.03em] text-ink sm:text-5xl">
           {HOME_TEXT.title}
@@ -59,6 +54,6 @@ export function HomePage() {
           {HOME_TEXT.aboutLinkLabel}
         </Link>
       </div>
-    </motion.div>
+    </PageTransition>
   )
 }

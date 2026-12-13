@@ -1,8 +1,8 @@
-import { motion } from 'motion/react'
 import type { MediaCompressPageProps } from '../types/components.ts'
 import type { BaseMediaItem } from '../types/media.ts'
 import { CompressionResultsSection } from './CompressionResultsSection.tsx'
 import { DropZone } from './DropZone.tsx'
+import { PageTransition } from './PageTransition.tsx'
 
 export function MediaCompressPage<T extends BaseMediaItem>({
   title,
@@ -24,12 +24,7 @@ export function MediaCompressPage<T extends BaseMediaItem>({
   renderItem,
 }: MediaCompressPageProps<T>) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: 'easeOut' }}
-      className="space-y-10"
-    >
+    <PageTransition>
       <section className="space-y-2.5">
         <h1 className="font-display text-3xl font-medium tracking-[-0.03em] text-ink sm:text-5xl">
           {title}
@@ -79,6 +74,6 @@ export function MediaCompressPage<T extends BaseMediaItem>({
           renderItem={renderItem}
         />
       )}
-    </motion.div>
+    </PageTransition>
   )
 }
